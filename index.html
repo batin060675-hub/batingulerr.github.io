@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batın Gülerer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0a0e1a;
+    --deep: #111827;
+    --panel: #1a2035;
+    --border: rgba(255,255,255,0.08);
+    --gold: #c9a84c;
+    --gold-light: #e6c878;
+    --text: #e8e4dc;
+    --muted: #8a8f9a;
+    --accent: #4a9eff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 3rem;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(10,14,26,0.85);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 3rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--gold) 30%, var(--gold) 70%, transparent);
+    opacity: 0.2;
+  }
+  .hero-line:nth-child(1) { left: 20%; }
+  .hero-line:nth-child(2) { left: 50%; opacity: 0.08; }
+  .hero-line:nth-child(3) { right: 20%; }
+
+  .hero-rank {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s ease forwards;
+  }
+
+  .hero-name span {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold);
+  }
+
+  .hero-tagline {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.7;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s ease forwards;
+  }
+
+  .hero-cta {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s ease forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    background: var(--gold);
+    color: var(--navy);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 400;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 1s 1.2s ease forwards;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+    animation: scrollPulse 2s 1.5s infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { width: 40px; opacity: 0.4; }
+    50% { width: 60px; opacity: 1; }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    padding: 6rem 3rem;
+  }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    border-top: 1px solid var(--border);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+    max-width: 960px;
+  }
+
+  .about-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-text {
+    color: var(--muted);
+    line-height: 1.9;
+    font-size: 0.95rem;
+  }
+
+  .about-text + .about-text {
+    margin-top: 1rem;
+  }
+
+  .stat-block {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .stat-item {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--gold);
+    opacity: 0.6;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  /* ── EDUCATION ── */
+  #education {
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, transparent, rgba(26,32,53,0.4) 50%, transparent);
+  }
+
+  .edu-card {
+    max-width: 700px;
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    position: relative;
+  }
+
+  .edu-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity: 0.5;
+  }
+
+  .edu-institution {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .edu-dept {
+    color: var(--gold);
+    font-size: 0.88rem;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+
+  .edu-period {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── SKILLS ── */
+  #skills {
+    border-top: 1px solid var(--border);
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 960px;
+  }
+
+  .skill-card {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    transition: border-color 0.25s, transform 0.2s;
+  }
+
+  .skill-card:hover {
+    border-color: rgba(201,168,76,0.35);
+    transform: translateY(-2px);
+  }
+
+  .skill-icon {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    line-height: 1;
+  }
+
+  .skill-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .skill-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── QUALITIES ── */
+  #qualities {
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, transparent, rgba(26,32,53,0.3) 50%, transparent);
+  }
+
+  .qualities-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1px;
+    max-width: 960px;
+    border: 1px solid var(--border);
+  }
+
+  .quality-item {
+    padding: 1.75rem 1.5rem;
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: background 0.2s;
+  }
+
+  .quality-item:hover { background: rgba(201,168,76,0.05); }
+
+  .quality-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .quality-text {
+    font-size: 0.88rem;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  /* ── GOAL ── */
+  #goal {
+    border-top: 1px solid var(--border);
+  }
+
+  .goal-quote {
+    max-width: 760px;
+    padding: 3rem;
+    border-left: 3px solid var(--gold);
+    background: var(--panel);
+    position: relative;
+  }
+
+  .goal-quote::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    color: var(--gold);
+    opacity: 0.1;
+    position: absolute;
+    top: -1rem;
+    left: 1.5rem;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .goal-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  /* ── CONTACT ── */
+  #contact {
+    border-top: 1px solid var(--border);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+    max-width: 760px;
+  }
+
+  .contact-item {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: border-color 0.2s;
+  }
+
+  .contact-item:hover { border-color: rgba(201,168,76,0.4); }
+
+  .contact-type {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .contact-value {
+    font-size: 0.9rem;
+    color: var(--text);
+    word-break: break-all;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    footer { flex-direction: column; gap: 0.75rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#hero">B.G.</a>
+  <ul class="nav-links">
+    <li><a href="#about">Hakkımda</a></li>
+    <li><a href="#education">Eğitim</a></li>
+    <li><a href="#skills">Beceriler</a></li>
+    <li><a href="#goal">Hedef</a></li>
+    <li><a href="#contact">İletişim</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-line"></div>
+  <div class="hero-line"></div>
+  <div class="hero-line"></div>
+
+  <p class="hero-rank">Türk Silahlı Kuvvetleri &nbsp;·&nbsp; Kamu Yönetimi</p>
+  <h1 class="hero-name">
+    Batın<br><span>Gülerer</span>
+  </h1>
+  <p class="hero-tagline">
+    Disiplin, liderlik ve akademik derinliği birleştirerek daha büyük katkılar sunmaya adanmış bir profesyonel.
+  </p>
+  <div class="hero-cta">
+    <a class="btn-primary" href="#contact">İletişime Geç</a>
+    <a class="btn-ghost" href="#about">Daha Fazla</a>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-line"></span>
+    Aşağı kaydır
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 &mdash; Hakkımda</div>
+  <div class="about-grid">
+    <div>
+      <h2 class="about-title reveal">Vizyoner<br>Bir Lider.</h2>
+      <p class="about-text reveal">
+        1998 yılında Ankara'da doğdum. Milli Savunma Üniversitesi Kara Harp Okulu'ndan Kamu Yönetimi lisansıyla mezun olduktan sonra Türk Silahlı Kuvvetleri bünyesinde görevimi sürdürmekteyim.
+      </p>
+      <p class="about-text reveal">
+        Hem askeri disiplin hem de akademik titizliği kişiliğimde harmanlayarak, yüksek lisans hedefimle kariyerimi entelektüel açıdan güçlendirmeyi amaçlıyorum.
+      </p>
+    </div>
+    <div class="stat-block reveal">
+      <div class="stat-item">
+        <div class="stat-num">2020</div>
+        <div class="stat-label">Lisans Mezuniyeti</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">TSK</div>
+        <div class="stat-label">Aktif Görev</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">MSc</div>
+        <div class="stat-label">Hedef: Yüksek Lisans</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">02 &mdash; Eğitim</div>
+  <div class="edu-card reveal">
+    <div class="edu-institution">Milli Savunma Üniversitesi</div>
+    <div class="edu-institution" style="font-size:1rem; font-family:'IBM Plex Sans',sans-serif; font-weight:300; color:var(--muted); margin-bottom:0.75rem;">Kara Harp Okulu</div>
+    <div class="edu-dept">Kamu Yönetimi Bölümü &nbsp;—&nbsp; Lisans</div>
+    <div class="edu-period">2016 – 2020 &nbsp;·&nbsp; Mezun</div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">03 &mdash; Beceriler</div>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">💻</div>
+      <div class="skill-title">MS Office</div>
+      <div class="skill-desc">Word, Excel ve PowerPoint programlarında iyi düzeyde kullanım becerisi.</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🖥</div>
+      <div class="skill-title">Askeri Bilgi Sistemleri</div>
+      <div class="skill-desc">Temel dijital platformlar ve askeri bilgi sistemlerinde kullanıcı düzeyinde deneyim.</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🌐</div>
+      <div class="skill-title">İngilizce</div>
+      <div class="skill-desc">YDS sınavı deneyimi; aktif olarak İngilizce dil eğitimi alınmaktadır.</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUALITIES -->
+<section id="qualities">
+  <div class="section-label">04 &mdash; Kişisel Özellikler</div>
+  <div class="qualities-list reveal">
+    <div class="quality-item">
+      <span class="quality-dot"></span>
+      <span class="quality-text">Disiplinli ve planlı çalışma alışkanlığı</span>
+    </div>
+    <div class="quality-item">
+      <span class="quality-dot"></span>
+      <span class="quality-text">Takım çalışmasına yatkınlık</span>
+    </div>
+    <div class="quality-item">
+      <span class="quality-dot"></span>
+      <span class="quality-text">Liderlik deneyimi</span>
+    </div>
+    <div class="quality-item">
+      <span class="quality-dot"></span>
+      <span class="quality-text">Aktif askeri görev sorumluluğu</span>
+    </div>
+  </div>
+</section>
+
+<!-- GOAL -->
+<section id="goal">
+  <div class="section-label">05 &mdash; Kariyer Hedefi</div>
+  <div class="goal-quote reveal">
+    <p class="goal-text">
+      Yüksek lisans yaparak kendimi akademik ve entelektüel açıdan geliştirmek, böylece meslek hayatımda farklı bir vizyon kazanmak ve daha derinlikli katkılar sunmak istiyorum.
+    </p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">06 &mdash; İletişim</div>
+  <div class="contact-grid">
+    <div class="contact-item reveal">
+      <span class="contact-type">Telefon</span>
+      <span class="contact-value">0545 958 68 47</span>
+    </div>
+    <div class="contact-item reveal">
+      <span class="contact-type">E-posta</span>
+      <span class="contact-value">batin.060675@gmail.com</span>
+    </div>
+    <div class="contact-item reveal">
+      <span class="contact-type">Doğum Tarihi / Yeri</span>
+      <span class="contact-value">24.08.1998 · Ankara</span>
+    </div>
+    <div class="contact-item reveal">
+      <span class="contact-type">Referanslar</span>
+      <span class="contact-value" style="color:var(--muted); font-style:italic;">Talep üzerine sunulacaktır</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-text">© 2025 Batın Gülerer</span>
+  <span class="footer-text">Tüm hakları saklıdır.</span>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
